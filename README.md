@@ -1,4 +1,4 @@
-# Vitest All Platforms
+# UI 自动化测试
 
 基于 **Vitest + Midscene** 的跨平台 AI 驱动 E2E 测试框架，支持 **Web**、**Android**、**iOS**、**Electron** 四个平台。
 
@@ -118,8 +118,7 @@ it('发送邮件', (vitestCtx) =>
   Web.run(getUrl(), vitestCtx, reportHelper, options, async (ctx) => {
     await ctx.page.getByRole('button').click();
     await ctx.agent.aiWaitFor('操作完成');
-  }),
-);
+  }));
 ```
 
 ### 环境配置
@@ -127,9 +126,9 @@ it('发送邮件', (vitestCtx) =>
 ```ts
 import { getUrl, getCookies, getEnv } from './src/context';
 
-getEnv();    // 'test' | 'prod'，读取 TEST_ENV
-getUrl();        // 当前环境的 URL
-getCookies();    // 当前环境的 cookies 数组
+getEnv(); // 'test' | 'prod'，读取 TEST_ENV
+getUrl(); // 当前环境的 URL
+getCookies(); // 当前环境的 cookies 数组
 ```
 
 ### Hosts 映射
@@ -137,8 +136,8 @@ getCookies();    // 当前环境的 cookies 数组
 ```ts
 import { applySystemHosts, restoreSystemHosts } from './src/context';
 
-applySystemHosts();    // 将 data/<env>.host 写入系统 hosts
-restoreSystemHosts();  // 清理写入的 hosts 条目
+applySystemHosts(); // 将 data/<env>.host 写入系统 hosts
+restoreSystemHosts(); // 清理写入的 hosts 条目
 ```
 
 ## 参考
