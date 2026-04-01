@@ -5,6 +5,7 @@ import {
 } from '@midscene/ios';
 import type { IOSDeviceOpt } from '@midscene/core/device';
 import { sleep } from '@midscene/core/utils';
+import { getGatewayAgentOptions } from '../ai-gateway-adapter';
 import { ReportHelper, buildReportMeta } from '../report-helper';
 import { afterAll, afterEach, beforeAll, beforeEach } from 'vitest';
 import type { RunnerTestSuite, TestContext as VitestTestContext } from 'vitest';
@@ -44,7 +45,7 @@ export class IOSTest extends BaseTestContext<IOSAgent> {
    */
   static async create(
     targetUri: string,
-    testCtx: VitestTestContext,
+    vitestCtx: VitestTestContext,
   ): Promise<IOSTest> {
     if (!IOSTest.sharedDevice) {
       throw new Error(
@@ -58,8 +59,9 @@ export class IOSTest extends BaseTestContext<IOSAgent> {
       await sleep(delay);
     }
 
-    const { groupName, reportFileName } = buildReportMeta(testCtx);
+    const { groupName, reportFileName } = buildReportMeta(vitestCtx);
     const agent = new IOSAgent(IOSTest.sharedDevice, {
+      ...getGatewayAgentOptions(),
       ...IOSTest.sharedOptions.agentOptions,
       groupName,
       reportFileName,
@@ -70,12 +72,12 @@ export class IOSTest extends BaseTestContext<IOSAgent> {
 
   static async collectReport(
     ctx: IOSTest | undefined,
-    testCtx: VitestTestContext,
+    vitestCtx: VitestTestContext,
   ): Promise<void> {
     return BaseTestContext._collectReport(
       IOSTest.reportHelper,
       ctx,
-      testCtx,
+      vitestCtx,
     );
   }
 
@@ -115,13 +117,13 @@ export class IOSTest extends BaseTestContext<IOSAgent> {
     let currentCtx: IOSTest | undefined;
 
     beforeAll(() => IOSTest.connectDevice(options));
-    beforeEach(async (testCtx) => {
-      currentCtx = await IOSTest.create(targetUri, testCtx);
+    beforeEach(async (vitestCtx) => {
+      currentCtx = await IOSTest.create(targetUri, vitestCtx);
     });
-    afterEach((testCtx) => {
+    afterEach((vitestCtx) => {
       const ctx = currentCtx;
       currentCtx = undefined;
-      return IOSTest.collectReport(ctx, testCtx);
+      return IOSTest.collectReport(ctx, vitestCtx);
     });
     afterAll((suite) => IOSTest.mergeAndTeardown(suite));
 

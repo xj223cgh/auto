@@ -7,12 +7,14 @@
     "test:web": "vitest run e2e/web/",
     "test:android": "vitest run e2e/android/",
     "test:ios": "vitest run e2e/ios/",
+    "test:electron": "vitest run e2e/electron/",
     "test:ui": "vitest --ui"
   },
   "dependencies": {
     "@midscene/core": "latest",
     "@midscene/web": "latest",
     "@midscene/android": "latest",
+    "@midscene/computer": "latest",
     "@midscene/ios": "latest",
     "@playwright/test": "1.56.1",
     "playwright": "^1.56.1"

@@ -27,39 +27,83 @@ export class ReportHelper {
 
   async collectReport(
     ctx: ReportableContext | undefined,
-    testCtx: VitestTestContext,
+    vitestCtx: VitestTestContext,
   ): Promise<void> {
     let status: TestStatus = 'passed';
-    if (testCtx.task.result?.state === 'pass') {
+    if (vitestCtx.task.result?.state === 'pass') {
       status = 'passed';
     } else if (
-      testCtx.task.result?.errors?.[0]?.message.includes('timed out')
+      vitestCtx.task.result?.errors?.[0]?.message.includes('timed out')
     ) {
       status = 'timedOut';
-    } else if (testCtx.task.result?.state === 'fail') {
+    } else if (vitestCtx.task.result?.state === 'fail') {
       status = 'failed';
     }
 
-    await ctx?.destroy();
+    try {
+      await Promise.race([
+        ctx?.destroy(),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('destroy timeout')), 30_000)),
+      ]);
+    } catch {
+      // destroy may hang if the app already exited
+    }
 
     const reportFile = ctx?.reportFile ?? undefined;
 
+    if (reportFile) {
+      this.reportTool.append({
+        reportFilePath: reportFile,
+        reportAttributes: {
+          testId: vitestCtx.task.id,
+          testTitle: vitestCtx.task.name,
+          testDescription: '',
+          testDuration: Math.round(performance.now() - (ctx?.startTime ?? 0)),
+          testStatus: status,
+        },
+      });
+      this.individualReports.push(reportFile);
+    }
+  }
+
+  /**
+   * Manually track a single test report entry (useful for cross-platform
+   * scenarios where `collectReport` lifecycle doesn't apply).
+   */
+  trackReport(
+    reportFile: string | null | undefined,
+    testTitle: string,
+    duration: number,
+    status: TestStatus,
+  ): void {
+    if (!reportFile) return;
     this.reportTool.append({
       reportFilePath: reportFile,
       reportAttributes: {
-        testId: testCtx.task.id,
-        testTitle: testCtx.task.name,
+        testId: testTitle,
+        testTitle,
         testDescription: '',
-        testDuration: ctx
-          ? Math.round(performance.now() - ctx.startTime)
-          : 0,
+        testDuration: duration,
         testStatus: status,
       },
     });
+    this.individualReports.push(reportFile);
+  }
 
-    if (reportFile) {
-      this.individualReports.push(reportFile);
-    }
+  /**
+   * Simple merge by name — adds `E2E-` prefix and timestamp automatically.
+   * Use this when you don't have a `RunnerTestSuite` reference.
+   */
+  merge(
+    reportName: string,
+    options?: { rmOriginalReports?: boolean },
+  ): string | null {
+    const finalReportName = formatReportFileName(
+      `E2E-${reportName}-${generateTimestamp()}`,
+    );
+    const merged = this.reportTool.mergeReports(finalReportName, options);
+    this.individualReports = [];
+    return merged;
   }
 
   mergeReports(
@@ -97,14 +141,13 @@ export class ReportHelper {
 /**
  * Build report file name and group name from vitest test context.
  */
-export function buildReportMeta(testCtx: VitestTestContext): {
+export function buildReportMeta(vitestCtx: VitestTestContext): {
   groupName: string;
   reportFileName: string;
 } {
-  const groupName = testCtx.task.suite?.name || 'UnnamedGroup';
-  const taskName = testCtx.task.name;
+  const groupName = vitestCtx.task.suite?.name || 'UnnamedGroup';
   return {
     groupName: `E2E: ${groupName}`,
-    reportFileName: formatReportFileName(`E2E-${groupName}-${taskName}-${generateTimestamp()}`),
+    reportFileName: formatReportFileName(`E2E-${groupName}-${generateTimestamp()}`),
   };
 }

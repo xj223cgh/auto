@@ -1,5 +1,6 @@
 import { PlaywrightAgent, type WebPageAgentOpt } from '@midscene/web/playwright';
 import { type Browser, type Page, chromium } from 'playwright';
+import { getGatewayAgentOptions } from '../ai-gateway-adapter';
 import { ReportHelper, buildReportMeta } from '../report-helper';
 import { afterAll, afterEach, beforeAll, beforeEach } from 'vitest';
 import type { RunnerTestSuite, TestContext as VitestTestContext } from 'vitest';
@@ -7,16 +8,27 @@ import { BaseTestContext } from './base';
 
 const DEFAULT_ARGS = ['--no-sandbox', '--ignore-certificate-errors'];
 
-export interface WebTestOptions {
+export interface WebCookie {
+  name: string;
+  value: string;
+  domain: string;
+  path?: string;
+  httpOnly?: boolean;
+  secure?: boolean;
+  sameSite?: 'Strict' | 'Lax' | 'None';
+}
+
+export interface WebOptions {
   viewport?: { width: number; height: number };
   headless?: boolean;
+  cookies?: WebCookie[];
   /** Options passed to PlaywrightAgent (e.g. aiActionContext, modelConfig). */
   agentOptions?: Omit<WebPageAgentOpt, 'groupName' | 'reportFileName'>;
 }
 
-export class WebTest extends BaseTestContext<PlaywrightAgent> {
+export class Web extends BaseTestContext<PlaywrightAgent> {
   private static sharedBrowser: Browser | null = null;
-  private static sharedOptions: WebTestOptions = {};
+  private static sharedOptions: WebOptions = {};
   private static reportHelper = new ReportHelper();
 
   page: Page;
@@ -33,13 +45,13 @@ export class WebTest extends BaseTestContext<PlaywrightAgent> {
   /**
    * Launch the shared Chromium browser. Called once in `beforeAll`.
    */
-  static async launchBrowser(options?: WebTestOptions): Promise<void> {
-    WebTest.sharedOptions = options ?? {};
-    WebTest.sharedBrowser = await chromium.launch({
+  static async launchBrowser(options?: WebOptions): Promise<void> {
+    Web.sharedOptions = options ?? {};
+    Web.sharedBrowser = await chromium.launch({
       headless: options?.headless ?? true,
       args: DEFAULT_ARGS,
     });
-    WebTest.reportHelper.reset();
+    Web.reportHelper.reset();
   }
 
   /**
@@ -47,35 +59,39 @@ export class WebTest extends BaseTestContext<PlaywrightAgent> {
    */
   static async create(
     targetUrl: string,
-    testCtx: VitestTestContext,
-    options?: WebTestOptions,
-  ): Promise<WebTest> {
-    if (!WebTest.sharedBrowser) {
-      await WebTest.launchBrowser(options);
+    vitestCtx: VitestTestContext,
+    options?: WebOptions,
+  ): Promise<Web> {
+    if (!Web.sharedBrowser) {
+      await Web.launchBrowser(options);
     }
-    const opts = { ...WebTest.sharedOptions, ...options };
-    const page = await WebTest.sharedBrowser!.newPage({
+    const opts = { ...Web.sharedOptions, ...options };
+    const page = await Web.sharedBrowser!.newPage({
       viewport: opts.viewport ?? { width: 1920, height: 1080 },
     });
+    if (opts.cookies?.length) {
+      await page.context().addCookies(opts.cookies);
+    }
     await page.goto(targetUrl);
 
-    const { groupName, reportFileName } = buildReportMeta(testCtx);
+    const { groupName, reportFileName } = buildReportMeta(vitestCtx);
     const agent = new PlaywrightAgent(page, {
+      ...getGatewayAgentOptions(),
       ...opts.agentOptions,
       groupName,
       reportFileName,
     });
-    return new WebTest(page, agent);
+    return new Web(page, agent);
   }
 
   static async collectReport(
-    ctx: WebTest | undefined,
-    testCtx: VitestTestContext,
+    ctx: Web | undefined,
+    vitestCtx: VitestTestContext,
   ): Promise<void> {
     return BaseTestContext._collectReport(
-      WebTest.reportHelper,
+      Web.reportHelper,
       ctx,
-      testCtx,
+      vitestCtx,
     );
   }
 
@@ -84,16 +100,55 @@ export class WebTest extends BaseTestContext<PlaywrightAgent> {
     reportName?: string,
   ): Promise<string | null> {
     return BaseTestContext._mergeAndTeardown(
-      WebTest.reportHelper,
-      WebTest.teardown,
+      Web.reportHelper,
+      Web.teardown,
       suite,
       reportName,
     );
   }
 
   static async teardown(): Promise<void> {
-    await WebTest.sharedBrowser?.close();
-    WebTest.sharedBrowser = null;
+    await Web.sharedBrowser?.close();
+    Web.sharedBrowser = null;
+  }
+
+  /**
+   * One-shot lifecycle: launch → create → run callback → trackReport → destroy → teardown.
+   *
+   * Usage:
+   * ```ts
+   * it('发送邮件', (vitestCtx) =>
+   *   Web.run('https://mail.example.com', vitestCtx, reportHelper, { headless: false }, async (ctx) => {
+   *     await ctx.agent.aiTap('写邮件');
+   *   }),
+   * );
+   * ```
+   */
+  static async run(
+    targetUrl: string,
+    vitestCtx: VitestTestContext,
+    reportHelper: ReportHelper,
+    options: WebOptions | undefined,
+    fn: (ctx: Web) => Promise<void>,
+  ): Promise<void> {
+    await Web.launchBrowser(options);
+    const ctx = await Web.create(targetUrl, vitestCtx, options);
+    let status: 'passed' | 'failed' = 'passed';
+    try {
+      await fn(ctx);
+    } catch (e) {
+      status = 'failed';
+      throw e;
+    } finally {
+      await ctx.destroy();
+      reportHelper.trackReport(
+        ctx.reportFile,
+        vitestCtx.task.name,
+        Math.round(performance.now() - ctx.startTime),
+        status,
+      );
+      await Web.teardown();
+    }
   }
 
   /**
@@ -103,7 +158,7 @@ export class WebTest extends BaseTestContext<PlaywrightAgent> {
    * Usage:
    * ```ts
    * describe('百度搜索', () => {
-   *   const ctx = WebTest.setup('https://baidu.com');
+   *   const ctx = Web.setup('https://baidu.com');
    *
    *   it('搜索', async () => {
    *     await ctx.agent.aiAct('...');
@@ -112,19 +167,19 @@ export class WebTest extends BaseTestContext<PlaywrightAgent> {
    * });
    * ```
    */
-  static setup(targetUrl: string, options?: WebTestOptions) {
-    let currentCtx: WebTest | undefined;
+  static setup(targetUrl: string, options?: WebOptions) {
+    let currentCtx: Web | undefined;
 
-    beforeAll(() => WebTest.launchBrowser(options));
-    beforeEach(async (testCtx) => {
-      currentCtx = await WebTest.create(targetUrl, testCtx, options);
+    beforeAll(() => Web.launchBrowser(options));
+    beforeEach(async (vitestCtx) => {
+      currentCtx = await Web.create(targetUrl, vitestCtx, options);
     });
-    afterEach((testCtx) => {
+    afterEach((vitestCtx) => {
       const ctx = currentCtx;
       currentCtx = undefined;
-      return WebTest.collectReport(ctx, testCtx);
+      return Web.collectReport(ctx, vitestCtx);
     });
-    afterAll((suite) => WebTest.mergeAndTeardown(suite));
+    afterAll((suite) => Web.mergeAndTeardown(suite));
 
     return {
       get page() { return currentCtx!.page; },

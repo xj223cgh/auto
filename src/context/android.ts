@@ -6,6 +6,7 @@ import {
 } from '@midscene/android';
 import type { AndroidDeviceOpt } from '@midscene/core/device';
 import { sleep } from '@midscene/core/utils';
+import { getGatewayAgentOptions } from '../ai-gateway-adapter';
 import { ReportHelper, buildReportMeta } from '../report-helper';
 import { afterAll, afterEach, beforeAll, beforeEach } from 'vitest';
 import type { RunnerTestSuite, TestContext as VitestTestContext } from 'vitest';
@@ -56,7 +57,7 @@ export class AndroidTest extends BaseTestContext<AndroidAgent> {
    */
   static async create(
     targetUri: string,
-    testCtx: VitestTestContext,
+    vitestCtx: VitestTestContext,
   ): Promise<AndroidTest> {
     if (!AndroidTest.sharedDevice) {
       throw new Error(
@@ -70,8 +71,9 @@ export class AndroidTest extends BaseTestContext<AndroidAgent> {
       await sleep(delay);
     }
 
-    const { groupName, reportFileName } = buildReportMeta(testCtx);
+    const { groupName, reportFileName } = buildReportMeta(vitestCtx);
     const agent = new AndroidAgent(AndroidTest.sharedDevice, {
+      ...getGatewayAgentOptions(),
       ...AndroidTest.sharedOptions.agentOptions,
       groupName,
       reportFileName,
@@ -82,12 +84,12 @@ export class AndroidTest extends BaseTestContext<AndroidAgent> {
 
   static async collectReport(
     ctx: AndroidTest | undefined,
-    testCtx: VitestTestContext,
+    vitestCtx: VitestTestContext,
   ): Promise<void> {
     return BaseTestContext._collectReport(
       AndroidTest.reportHelper,
       ctx,
-      testCtx,
+      vitestCtx,
     );
   }
 
@@ -127,13 +129,13 @@ export class AndroidTest extends BaseTestContext<AndroidAgent> {
     let currentCtx: AndroidTest | undefined;
 
     beforeAll(() => AndroidTest.connectDevice(options));
-    beforeEach(async (testCtx) => {
-      currentCtx = await AndroidTest.create(targetUri, testCtx);
+    beforeEach(async (vitestCtx) => {
+      currentCtx = await AndroidTest.create(targetUri, vitestCtx);
     });
-    afterEach((testCtx) => {
+    afterEach((vitestCtx) => {
       const ctx = currentCtx;
       currentCtx = undefined;
-      return AndroidTest.collectReport(ctx, testCtx);
+      return AndroidTest.collectReport(ctx, vitestCtx);
     });
     afterAll((suite) => AndroidTest.mergeAndTeardown(suite));
 

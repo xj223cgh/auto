@@ -2,6 +2,15 @@ export function formatReportFileName(name: string): string {
   return name.replace(/\s+/g, '-');
 }
 
+/**
+ * Human-readable timestamp in zh-CN locale, e.g. `2026-4-1 14:30:00`.
+ */
+export function generateDisplayTimestamp(): string {
+  return new Date()
+    .toLocaleString('zh-CN', { hour12: false })
+    .replace(/\//g, '-');
+}
+
 export function generateTimestamp(): string {
   const now = new Date();
   return [

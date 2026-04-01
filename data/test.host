@@ -1,0 +1,122 @@
+# 170
+10.23.10.11 webhook.kdocs.cn
+10.23.10.11 keditor.wps.cn
+# 邮箱beta
+120.92.124.158 exmail.wps.cn email.wps.cn mail-manager-web.wps.cn exmail-doc.wps.cn
+120.92.124.158 jobs.wps.cn
+120.92.124.158 kmailtest.kdocs.cn test78wqe.kdocs.cn
+47.74.42.238 jp.wps365.com
+# 邮箱文档
+120.92.124.158 exmail-doc.wps.cn rili.wps.cn et.wps.cn rili.kdocs.cn
+# woa-host
+120.92.124.158 woamail-proxy.wps.cn
+120.92.124.158 woa.wps.cn
+120.92.124.158 drive.kdocs.cn
+10.226.58.88 hr-woa.wps.cn
+# WOA Beta -- 切换到测试环境自测
+#WOA开发平台
+120.92.124.158 open-xz.wps.cn
+120.92.124.158 admin-woa.wps.cn
+# 金山文档
+10.13.34.11 web.wps.cn www.kdocs.cn c.kdocs.cn kdocs.cn open.kdocs.cn
+10.13.34.11 ops.wps.cn res.web.wps.cn kmon.kdocs.cn
+# PDF转格式
+120.92.211.188 dcapi.wps.cn
+# 表单
+120.92.124.158 f.wps.cn
+120.92.124.158 f-api.wps.cn
+# 审查
+120.131.15.15 api.rv.ksoapp.com
+# 文档协作
+120.92.210.114 docteam.wps.cn
+120.92.45.5 docteamapi.wps.cn
+# 个人云
+119.3.170.233 docs.wps.cn
+120.92.124.158 apivip.wps.cn notice.wps.cn openapi.wps.cn qr.wps.cn tethysdb.wps.cn
+120.92.124.158 qing.wps.cn drive.wps.cn mdrive.wps.cn roaming.wps.cn open.wps.cn zw-roaming.wps.cn zj-roaming.wps.cn
+120.92.20.144 adm.wps.cn
+120.92.19.58 doc2html.wps.cn
+120.92.43.125 preview.wps.cn
+120.92.124.158 plus.wps.cn plussvr.wps.cn work.wps.cn store.wps.cn portal.wps.cn
+120.92.124.144 yun.wps.cn
+120.92.124.158 batch-download.wps.cn
+# 运营
+120.92.221.157 vipapi.wps.cn
+# 便签
+120.92.42.249 note.wps.cn
+120.92.42.249 note-api.wps.cn
+# processon
+120.92.77.249 wps.processon.com
+# 稻壳
+120.92.116.140 www.docer.com
+120.92.19.197 docer.apidoc.com
+120.92.88.237 open.docer.wps.cn
+# 精品课
+120.92.112.15 dynamicedu.wps.cn
+# 支付相关
+123.59.33.175 vip.wps.cn
+120.92.58.123 s1.vip.wpscdn.cn
+# 审核
+114.112.66.234 rv.ksoapp.com
+# PC通知服务器
+120.92.15.97 msgpush.wps.cn
+# 金山会议
+120.92.124.158 tv.wps.cn meeting.kdocs.cn
+120.92.124.158 wpsplus.com account.kdocs.cn drive.kdocs.cn plussvr.kdocs.cn plus.kdocs.cn
+# 安全文档
+120.92.124.158 drive-docs.wps.cn
+120.92.124.158 securitydoc.wps.cn
+# 账号
+120.92.124.158 account.wps.cn
+# 企业
+120.92.124.158 plus.wps.cn plussvr.wps.cn work.wps.cn store.wps.cn portal.wps.cn
+# 轻审批
+120.92.124.158 workflow-woa.wps.cn
+# 365
+120.92.124.158 api.wps.cn api.inner.wps.cn
+120.92.124.158 drive-docs.wps.cn drive-docs-beta.wps.cn
+10.13.34.11 365.kdocs.cn
+120.92.124.158 kuc.wps.cn
+# ai辅写
+120.92.124.158 copilot-api.wps.cn copilot-api-b.wps.cn copilot-login-b.wps.cn
+# ai智能总结
+120.92.124.158 wps365-agent.kna.wps.cn
+# 国内个人AI翻译
+120.92.124.158 personal-ai-bus.wps.cn
+# 校对
+120.92.124.158 vaf.kdocs.cn
+120.92.124.158 vaf.wps.cn
+# AI权益
+120.92.124.158 personal-ai-bus.wps.cn
+120.92.124.158 personal-ai-bus.kdocs.cn
+120.92.124.158 personal-web.kdocs.cn
+# 支付页
+120.92.124.158 vipapi.kdocs.cn
+120.92.124.158 vip.wps.cn
+120.92.124.158 tiance.wps.cn
+120.92.124.158 tiance.kdocs.cn
+# 国际化
+111.119.192.147 ap.wps.com
+111.119.192.147 ap.wps365.com
+# 海外云
+114.119.189.45 avatar.qwps.com
+159.138.104.64 in-account.wps.com in-drive.wps.com
+159.138.103.150 dmc.wps.com
+159.138.103.150 us.docworkspace.com us-kdoc.wps.com
+159.138.103.150 drive.wps.com t.wps.com s.docworkspace.com us-drive.wps.com
+159.138.103.150 cloud.wps.com
+159.138.103.150 drive.wps.com cloud.wps.com t.wps.com s.docworkspace.com
+159.138.103.150 us-drive.wps.com us-kdoc.wps.com
+159.138.103.150 account.wps.com us-account.wps.com avatar.qwps.com sg-account.wps.com
+159.138.103.150 us-avatar.qwps.com qr.wps.com open.wps.com openapi.wps.com
+# 蜂巢
+120.92.124.158 honeycomb-plugins.wps.cn
+120.92.124.158 honeycomb-plugins.wpscdn.cn
+120.92.124.158 honeycomb-plugins-1.wpscdn.cn
+120.92.124.158 honeycomb-plugins-2.wpscdn.cn
+120.92.124.158 honeycomb-plugins-3.wpscdn.cn
+139.9.135.197 kflow.wps.cn
+10.23.14.55 pc-plugin.wpscdn.cn pc-plugin-plg.wpscdn.cn pc-plugin-v3.wpscdn.cn
+10.23.14.55 wdl1.cache.wps.cn plg.cache.wpscdn.cn
+120.92.124.158 honeycomb.wps.cn
+120.92.124.158 honeycomb.wpscdn.cn

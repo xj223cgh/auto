@@ -1,0 +1,23 @@
+{
+  "cookies": [
+    {
+      "name": "wps_sid",
+      "value": "V02SMHd6p5-uCtObZ2qSQL3iDVXhsbw00a6a9240006a450283",
+      "domain": ".wps.cn",
+      "path": "/",
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "wps_sid",
+      "value": "V02SMHd6p5-uCtObZ2qSQL3iDVXhsbw00a6a9240006a450283",
+      "domain": ".kdocs.cn",
+      "path": "/",
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    }
+  ],
+  "origins": []
+}

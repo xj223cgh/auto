@@ -47,9 +47,9 @@ export abstract class BaseTestContext<TAgent extends AgentLike> {
   protected static _collectReport(
     reportHelper: ReportHelper,
     ctx: BaseTestContext<AgentLike> | undefined,
-    testCtx: VitestTestContext,
+    vitestCtx: VitestTestContext,
   ): Promise<void> {
-    return reportHelper.collectReport(ctx, testCtx);
+    return reportHelper.collectReport(ctx, vitestCtx);
   }
 
   protected static _mergeAndTeardown(

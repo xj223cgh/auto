@@ -1,0 +1,21 @@
+{
+  "url": "https://kmailtest.kdocs.cn/email/",
+  "cookies": [
+    {
+      "name": "wps_sid",
+      "value": "V02SMHd6p5-uCtObZ2qSQL3iDVXhsbw00a6a9240006a450283",
+      "domain": ".kdocs.cn",
+      "path": "/",
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "mail-env",
+      "value": "gray",
+      "domain": ".kdocs.cn",
+      "path": "/",
+      "secure": true,
+      "sameSite": "None"
+    }
+  ]
+}
