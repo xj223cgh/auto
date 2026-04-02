@@ -1,7 +1,5 @@
 import { afterAll, describe, it } from 'vitest';
 import { Web, Electron, ReportHelper, generateDisplayTimestamp, getDomain, getWebCookies } from '../../src/context';
-import { a } from 'vitest/dist/chunks/suite.BJU7kdY9.js';
-import { C } from 'vitest/dist/chunks/reporters.6vxQttCV.js';
 
 const WPS_XIEZUO_PATH = process.env.WPS_XIEZUO_PATH!;
 const timestamp = generateDisplayTimestamp();
