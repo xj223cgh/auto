@@ -1,6 +1,7 @@
 import { PlaywrightAgent, type WebPageAgentOpt } from '@midscene/web/playwright';
 import { type Browser, type Page, chromium } from 'playwright';
 import { getGatewayAgentOptions } from '../ai-gateway-adapter';
+import { getHostResolverRules } from '../env-config';
 import { ReportHelper, buildReportMeta } from '../report-helper';
 import { afterAll, afterEach, beforeAll, beforeEach } from 'vitest';
 import type { RunnerTestSuite, TestContext as VitestTestContext } from 'vitest';
@@ -47,9 +48,14 @@ export class Web extends BaseTestContext<PlaywrightAgent> {
    */
   static async launchBrowser(options?: WebOptions): Promise<void> {
     Web.sharedOptions = options ?? {};
+    const args = [...DEFAULT_ARGS];
+    const hostRules = getHostResolverRules();
+    if (hostRules) {
+      args.push(`--host-resolver-rules=${hostRules}`);
+    }
     Web.sharedBrowser = await chromium.launch({
       headless: options?.headless ?? true,
-      args: DEFAULT_ARGS,
+      args,
     });
     Web.reportHelper.reset();
   }

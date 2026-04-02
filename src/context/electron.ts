@@ -1,6 +1,7 @@
 import { PlaywrightAgent, type WebPageAgentOpt } from '@midscene/web/playwright';
 import { type ElectronApplication, type Page, _electron as electron } from 'playwright';
 import { getGatewayAgentOptions } from '../ai-gateway-adapter';
+import { applySystemHosts, restoreSystemHosts } from '../env-config';
 import { ReportHelper, buildReportMeta } from '../report-helper';
 import { afterAll, afterEach, beforeAll, beforeEach } from 'vitest';
 import type { RunnerTestSuite, TestContext as VitestTestContext } from 'vitest';
@@ -48,6 +49,7 @@ export class Electron extends BaseTestContext<PlaywrightAgent> {
    */
   static async launchApp(options: ElectronOptions): Promise<void> {
     Electron.sharedOptions = options;
+    applySystemHosts();
     Electron.sharedApp = await electron.launch({
       executablePath: options.path,
       args: options.appArgs ?? [],
@@ -125,6 +127,7 @@ export class Electron extends BaseTestContext<PlaywrightAgent> {
   static async teardown(): Promise<void> {
     await Electron.sharedApp?.close();
     Electron.sharedApp = null;
+    restoreSystemHosts();
   }
 
   /**
