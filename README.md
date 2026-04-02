@@ -120,7 +120,7 @@ describe('测试套件', () => {
 
 ```ts
 it('发送邮件', (vitestCtx) =>
-  Web.run(`https://${getDomain()}/email/`, vitestCtx, reportHelper, { ...options, cookies: getWebCookies() }, async (ctx) => {
+  Web.run(`https://${getDomain()}/email/`, vitestCtx, reportHelper, { ...options, cookies: getCookies('web') }, async (ctx) => {
     await ctx.page.getByRole('button').click();
     await ctx.agent.aiWaitFor('操作完成');
   }));
@@ -129,12 +129,12 @@ it('发送邮件', (vitestCtx) =>
 ### 环境配置
 
 ```ts
-import { getDomain, getWebCookies, getAdminCookies, getEnv } from './src/context';
+import { getDomain, getCookies, getEnv } from './src/context';
 
 getEnv(); // 'test' | 'prod'，读取 TEST_ENV
 getDomain(); // 当前环境站点域名
-getWebCookies(); // 当前环境的 Web 端 cookies
-getAdminCookies(); // 可选的管理员 cookies（无则返回 []）
+getCookies('web'); // 返回 webCookies
+getCookies('admin'); // 返回 adminCookies
 ```
 
 ### Hosts 映射

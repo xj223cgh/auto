@@ -21,8 +21,7 @@ export {
 export {
   getEnv,
   getDomain,
-  getWebCookies,
-  getAdminCookies,
+  getCookies,
   getHostResolverRules,
   applySystemHosts,
   restoreSystemHosts,

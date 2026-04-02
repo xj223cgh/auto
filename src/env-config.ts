@@ -37,12 +37,9 @@ export function getDomain(): string {
   return loadEnvConfig().domain;
 }
 
-export function getWebCookies(): WebCookie[] {
-  return loadEnvConfig().webCookies;
-}
-
-export function getAdminCookies(): WebCookie[] {
-  return loadEnvConfig().adminCookies ?? [];
+export function getCookies(role: 'web' | 'admin'): WebCookie[] {
+  const config = loadEnvConfig();
+  return role === 'admin' ? (config.adminCookies ?? []) : config.webCookies;
 }
 
 /**

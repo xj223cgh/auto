@@ -1,5 +1,5 @@
 import { afterAll, describe, it } from 'vitest';
-import { Web, Electron, ReportHelper, generateDisplayTimestamp, getDomain, getWebCookies } from '../../src/context';
+import { Web, Electron, ReportHelper, generateDisplayTimestamp, getDomain, getCookies } from '../../src/context';
 
 const WPS_XIEZUO_PATH = process.env.WPS_XIEZUO_PATH!;
 const timestamp = generateDisplayTimestamp();
@@ -19,7 +19,7 @@ describe('邮件收发demo', () => {
       reportHelper,
       {
         headless: false,
-        cookies: getWebCookies(),
+        cookies: getCookies('web'),
         agentOptions: {
           cache: { id: 'mail-send', strategy: 'read-write' },
         },
