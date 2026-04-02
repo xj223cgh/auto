@@ -125,7 +125,7 @@ export function buildGatewayClient(opts: Record<string, unknown>) {
       completions: {
         create: async (params: any) => {
           const body = {
-            stream: false,
+            stream: true,
             messages: convertMessages(params.messages ?? []),
             provider,
             model: modelName,
