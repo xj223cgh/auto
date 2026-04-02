@@ -20,8 +20,9 @@ export {
 
 export {
   getEnv,
-  getUrl,
-  getCookies,
+  getDomain,
+  getWebCookies,
+  getAdminCookies,
   getHostResolverRules,
   applySystemHosts,
   restoreSystemHosts,

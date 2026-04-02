@@ -69,7 +69,7 @@ GATEWAY_MODEL_FAMILY="qwen3-vl"
 TEST_ENV="test"
 ```
 
-每个环境的 URL 和 cookies 存放在 `data/<env>.json`，hosts 映射存放在 `data/<env>.host`（标准 hosts 文件格式，可直接从 SwitchHosts 复制）。
+每个环境的 **域名**、**Web cookies**（`webCookies`）及可选的 **管理员 cookies**（`adminCookies`）存放在 `data/<env>.json`；hosts 映射存放在 `data/<env>.host`（标准 hosts 文件格式，可直接从 SwitchHosts 复制）。Web 入口 URL 一般为 `https://${getDomain()}/email/` 等形式，由用例自行拼接。
 
 ### 4. 平台配置
 
@@ -93,7 +93,12 @@ npm run test:ui           # 打开 Vitest UI
 
 ### 平台上下文
 
-每个平台提供两种使用模式：
+每个平台提供两种使用模式，回调中的 `ctx` 和 `it` 参数的 `vitestCtx` 职责不同：
+
+| 参数 | 类型 | 来源 | 用途 |
+|------|------|------|------|
+| `vitestCtx` | Vitest `TestContext` | Vitest 框架（`it` 回调参数） | 测试元信息（用例名称、状态），用于生成报告分组 |
+| `ctx` | `Web` / `Electron` 等 | 项目封装的平台上下文 | 实际操作页面：`ctx.page`（Playwright DOM 操作）、`ctx.agent`（Midscene AI 操作） |
 
 **`setup()` 模式** — 适合多个 `it` 共享同一个上下文：
 
@@ -115,7 +120,7 @@ describe('测试套件', () => {
 
 ```ts
 it('发送邮件', (vitestCtx) =>
-  Web.run(getUrl(), vitestCtx, reportHelper, options, async (ctx) => {
+  Web.run(`https://${getDomain()}/email/`, vitestCtx, reportHelper, { ...options, cookies: getWebCookies() }, async (ctx) => {
     await ctx.page.getByRole('button').click();
     await ctx.agent.aiWaitFor('操作完成');
   }));
@@ -124,11 +129,12 @@ it('发送邮件', (vitestCtx) =>
 ### 环境配置
 
 ```ts
-import { getUrl, getCookies, getEnv } from './src/context';
+import { getDomain, getWebCookies, getAdminCookies, getEnv } from './src/context';
 
 getEnv(); // 'test' | 'prod'，读取 TEST_ENV
-getUrl(); // 当前环境的 URL
-getCookies(); // 当前环境的 cookies 数组
+getDomain(); // 当前环境站点域名
+getWebCookies(); // 当前环境的 Web 端 cookies
+getAdminCookies(); // 可选的管理员 cookies（无则返回 []）
 ```
 
 ### Hosts 映射

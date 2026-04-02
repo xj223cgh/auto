@@ -11,8 +11,9 @@ const SYSTEM_HOSTS_PATH = process.platform === 'win32'
 export type TestEnv = 'test' | 'prod';
 
 interface EnvConfig {
-  url: string;
-  cookies: WebCookie[];
+  domain: string;
+  webCookies: WebCookie[];
+  adminCookies?: WebCookie[];
 }
 
 let _cached: EnvConfig | null = null;
@@ -32,12 +33,16 @@ export function getEnv(): TestEnv {
   return 'test';
 }
 
-export function getUrl(): string {
-  return loadEnvConfig().url;
+export function getDomain(): string {
+  return loadEnvConfig().domain;
 }
 
-export function getCookies(): WebCookie[] {
-  return loadEnvConfig().cookies;
+export function getWebCookies(): WebCookie[] {
+  return loadEnvConfig().webCookies;
+}
+
+export function getAdminCookies(): WebCookie[] {
+  return loadEnvConfig().adminCookies ?? [];
 }
 
 /**

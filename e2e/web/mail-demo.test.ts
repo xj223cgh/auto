@@ -1,5 +1,5 @@
 import { afterAll, describe, it } from 'vitest';
-import { Web, Electron, ReportHelper, generateDisplayTimestamp, getUrl, getCookies } from '../../src/context';
+import { Web, Electron, ReportHelper, generateDisplayTimestamp, getDomain, getWebCookies } from '../../src/context';
 
 const WPS_XIEZUO_PATH = process.env.WPS_XIEZUO_PATH!;
 const timestamp = generateDisplayTimestamp();
@@ -14,12 +14,12 @@ describe('邮件收发demo', () => {
 
   it('Web端发送邮件', (vitestCtx) =>
     Web.run(
-      getUrl(),
+      `https://${getDomain()}/email/`,
       vitestCtx,
       reportHelper,
       {
         headless: false,
-        cookies: getCookies(),
+        cookies: getWebCookies(),
         agentOptions: {
           cache: { id: 'mail-send', strategy: 'read-write' },
         },
@@ -29,7 +29,7 @@ describe('邮件收发demo', () => {
         await ctx.agent.recordToReport('点击写邮件按钮'); // 记录报告
 
         await ctx.page.locator('.empty-area').click(); // 点击收件人输入区域
-        await ctx.page.locator('.cursor-warp').fill('西门庆'); // 输入收件人姓名
+        await ctx.page.locator('.cursor-warp').fill('auto_pc_00002'); // 输入收件人姓名
         await ctx.page.locator('.avatar > .kdv-avatar__content > .kdv-avatar__img').first().click(); // 选择收件人
         await ctx.agent.recordToReport('填写收件人'); // 记录报告
 

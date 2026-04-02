@@ -1,4 +1,30 @@
 {
-  "url": "https://kmail.kdocs.cn/email/",
-  "cookies": []
+  "domain": "365.kdocs.cn",
+  "webCookies": [
+    { "name": "csrf", "value": "Awz8KcTSAQSWdsDN8PyK4GzZcwKMXYHK", "domain": ".kdocs.cn", "path": "/", "secure": true, "sameSite": "None" },
+    { "name": "wpsqing_autoLoginV1", "value": "1", "domain": ".kdocs.cn", "path": "/", "secure": true, "sameSite": "None" },
+    { "name": "_ku", "value": "1", "domain": ".kdocs.cn", "path": "/", "secure": true, "sameSite": "None" },
+    { "name": "cid", "value": "633574542", "domain": ".kdocs.cn", "path": "/", "secure": true, "sameSite": "None" },
+    { "name": "coa_id", "value": "0", "domain": ".kdocs.cn", "path": "/", "secure": true, "sameSite": "None" },
+    { "name": "exp", "value": "259200", "domain": ".kdocs.cn", "path": "/", "secure": true, "sameSite": "None" },
+    { "name": "nexp", "value": "129600", "domain": ".kdocs.cn", "path": "/", "secure": true, "sameSite": "None" },
+    { "name": "mail-env", "value": "beta", "domain": ".kdocs.cn", "path": "/", "secure": true, "sameSite": "None" },
+    { "name": "cv", "value": "TWhWG09BsxEH_d7mD4hElkP4QgupsXfRyvdAlYyxns2f-bZneubOyPDer3cRaGI6_b5pKqgB.2PnlMVXcaE1", "domain": ".kdocs.cn", "path": "/", "secure": true, "sameSite": "None" },
+    { "name": "kso_sid", "value": "TKS-f0fngjWvfx7xqL9O0poTTKS7fKoAKQKSgnMMlQKJz7opTR4aZYr0SIFh9qDTIpNw_8jlsajzdXRFAzrCA7oqRfKxR7NFIQoU2_Q7ZsJzijtaAAX9gZjfjSy6MID-T2KwYWScs2NpsUf9v4FHTSrfWrIIKQ.riWrELYgnaSlGFzKv80NG2lmJRtOxuI7JYSVNdEHOsEEW_pJvXI_fmshlwnPEAFs73YIcU8kpuoEn2smPbXJcr", "domain": ".kdocs.cn", "path": "/", "secure": true, "sameSite": "None" },
+    { "name": "uid", "value": "286026439", "domain": ".kdocs.cn", "path": "/", "secure": true, "sameSite": "None" },
+    { "name": "wps_sid", "value": "V02STaQisZJz79tVKKXjrs9D9EyFRI400aa5e3ae00110c6ac7", "domain": ".kdocs.cn", "path": "/", "secure": true, "sameSite": "None" }
+  ],
+  "adminCookies": [
+    { "name": "csrf", "value": "x3JKMm7a4R6nt5ekYikbyaADxaaJnWxJ", "domain": ".kdocs.cn", "path": "/", "secure": true, "sameSite": "None" },
+    { "name": "wpsqing_autoLoginV1", "value": "1", "domain": ".kdocs.cn", "path": "/", "secure": true, "sameSite": "None" },
+    { "name": "_ku", "value": "1", "domain": ".kdocs.cn", "path": "/", "secure": true, "sameSite": "None" },
+    { "name": "cid", "value": "633574542", "domain": ".kdocs.cn", "path": "/", "secure": true, "sameSite": "None" },
+    { "name": "coa_id", "value": "0", "domain": ".kdocs.cn", "path": "/", "secure": true, "sameSite": "None" },
+    { "name": "cv", "value": "lJoBEdYsJpm30GhJj45OGJXGjfskOBzdPphbqbtWlyAVgX30aZXFHZYTbN4u4QLRzKSdGbZR.iSDaX4XcaE1", "domain": ".kdocs.cn", "path": "/", "secure": true, "sameSite": "None" },
+    { "name": "exp", "value": "259200", "domain": ".kdocs.cn", "path": "/", "secure": true, "sameSite": "None" },
+    { "name": "kso_sid", "value": "TKS-f0fngjWvfx7_gg9O0poTTKS7fKoAKQKSgoXg8wKDp-opTRdaZYr0SIFh9qDTIpNw_8jlsajzdXRFAzrCA7oqRfKwR7NFIQoU_3Ok6xUKqfZc9LXOtTfg35ZzVNY-T2KwYWIcYCa7NST99vEB0krfWrIIKQ.x6SZudWttVWNa6Uw_Bcg2sFQsQOJiaRKNSnpExNvQ_vCTd4f3o_ZCmh0TbP3yydPoB4RHm4Jew0stpdM7v-MFK", "domain": ".kdocs.cn", "path": "/", "secure": true, "sameSite": "None" },
+    { "name": "nexp", "value": "129600", "domain": ".kdocs.cn", "path": "/", "secure": true, "sameSite": "None" },
+    { "name": "uid", "value": "286026438", "domain": ".kdocs.cn", "path": "/", "secure": true, "sameSite": "None" },
+    { "name": "wps_sid", "value": "V02SaeOkFxUAqDs1jLXOtCDre5sz_NY00ab5ceb400110c6ac6", "domain": ".kdocs.cn", "path": "/", "secure": true, "sameSite": "None" }
+  ]
 }
