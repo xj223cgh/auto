@@ -55,10 +55,66 @@ function convertMessages(messages: any[]): any[] {
   }));
 }
 
+// ── SSE stream parsing ──────────────────────────────────────────────────────
+
+/**
+ * Read a SSE (Server-Sent Events) response and accumulate all chunks into
+ * a single completed ChatCompletion-compatible object.
+ *
+ * SSE format: each event is prefixed with `data: `, terminated by a blank line.
+ * The final event is `data: [DONE]`.
+ */
+async function consumeSSEStream(response: Response, modelName: string): Promise<any> {
+  const text = await response.text();
+  const chunks: any[] = [];
+
+  for (const line of text.split('\n')) {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith('data:')) continue;
+    const payload = trimmed.slice(5).trim();
+    if (payload === '[DONE]') break;
+    try {
+      chunks.push(JSON.parse(payload));
+    } catch {
+      // skip malformed chunks
+    }
+  }
+
+  const contentParts: string[] = [];
+  let finishReason = 'stop';
+  let usage: any;
+  let id = 'gateway-response';
+
+  for (const chunk of chunks) {
+    id = chunk.external_id ?? chunk.task_id ?? chunk.id ?? id;
+    if (chunk.usage) usage = chunk.usage;
+
+    for (const choice of chunk.choices ?? []) {
+      const delta = choice.delta ?? choice;
+      const text = delta.content ?? delta.text ?? '';
+      if (text) contentParts.push(text);
+      if (choice.finish_reason) finishReason = choice.finish_reason;
+    }
+  }
+
+  return {
+    id,
+    object: 'chat.completion',
+    created: Math.floor(Date.now() / 1000),
+    model: modelName,
+    usage,
+    choices: [{
+      index: 0,
+      finish_reason: finishReason,
+      message: { role: 'assistant', content: contentParts.join('') },
+    }],
+  };
+}
+
 // ── Response normalization ───────────────────────────────────────────────────
 
 /**
- * Normalize the gateway response to OpenAI ChatCompletion format.
+ * Normalize a non-streaming gateway response to OpenAI ChatCompletion format.
  * The gateway returns `choices[].text`; OpenAI uses `choices[].message.content`.
  */
 function normalizeResponse(raw: any, modelName: string): any {
@@ -80,7 +136,7 @@ function normalizeResponse(raw: any, modelName: string): any {
 }
 
 /**
- * Wrap a completed (non-streaming) response in a one-chunk async generator
+ * Wrap a completed response in a one-chunk async generator
  * so Midscene can consume it with `for await` when it requests streaming mode.
  */
 async function* toFakeStream(completion: any): AsyncGenerator<any> {
@@ -124,8 +180,9 @@ export function buildGatewayClient(opts: Record<string, unknown>) {
     chat: {
       completions: {
         create: async (params: any) => {
+          const useStream = true;
           const body = {
-            stream: true,
+            stream: useStream,
             messages: convertMessages(params.messages ?? []),
             provider,
             model: modelName,
@@ -157,7 +214,9 @@ export function buildGatewayClient(opts: Record<string, unknown>) {
             throw new Error(`AI Gateway responded with ${response.status}: ${errorText}`);
           }
 
-          const openAIResponse = normalizeResponse(await response.json(), modelName);
+          const openAIResponse = useStream
+            ? await consumeSSEStream(response, modelName)
+            : normalizeResponse(await response.json(), modelName);
 
           if (params.stream === true) {
             const stream = toFakeStream(openAIResponse);
