@@ -20,7 +20,7 @@ export interface WebCookie {
 }
 
 export interface WebOptions {
-  viewport?: { width: number; height: number };
+  viewport?: { width: number; height: number } | null;
   headless?: boolean;
   cookies?: WebCookie[];
   /** Options passed to PlaywrightAgent (e.g. aiActionContext, modelConfig). */
@@ -53,6 +53,7 @@ export class Web extends BaseTestContext<PlaywrightAgent> {
     if (hostRules) {
       args.push(`--host-resolver-rules=${hostRules}`);
     }
+    if (!(options?.headless ?? true)) args.push('--start-maximized');
     Web.sharedBrowser = await chromium.launch({
       headless: options?.headless ?? true,
       args,
@@ -72,8 +73,9 @@ export class Web extends BaseTestContext<PlaywrightAgent> {
       await Web.launchBrowser(options);
     }
     const opts = { ...Web.sharedOptions, ...options };
+    const viewport = opts.viewport === null ? null : (opts.viewport ?? { width: 1920, height: 1080 });
     const page = await Web.sharedBrowser!.newPage({
-      viewport: opts.viewport ?? { width: 1920, height: 1080 },
+      viewport,
     });
     if (opts.cookies?.length) {
       await page.context().addCookies(opts.cookies);
